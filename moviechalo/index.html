@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickDesk - Simple Help Desk Solution</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <!-- <i class="fas fa-headset"></i> -->
+                MovieChalo
+                
+            </div>
+            <ul class="nav-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="booking.html">Bookings</a></li>
+                <li><a href="#users">Contact Us</a></li>
+                <li><a href="user-dashboard.html">My Account</a></li>
+            </ul>
+            <a href="login.html" >
+
+                <button class="cta-btn">login
+                    <!-- <i class="fas fa-bars"></i> -->
+                </button>
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="hero py-10 bg-gray-100">
+  <div class="container text-center">
+    <h1 class="text-3xl font-bold mb-2">Feel The Thrill Before The First Scene</h1>
+    <p class="mb-4 text-gray-600">We offer tickets for all the latest movies in your locality.</p>
+
+    <div class="hero-buttons flex justify-center gap-2 items-center mb-2">
+      <!-- <select id="movieDropdown" class="border px-4 py-2 rounded">
+        <option value="">-- Select Movie --</option>
+        <option value="Inception">Inception</option>
+        <option value="Interstellar">Interstellar</option>
+        <option value="Oppenheimer">Oppenheimer</option>
+        <option value="The Dark Knight">The Dark Knight</option>
+      </select> -->
+      <a href="booking.html">
+          <button onclick="fetchMovies()" class="btn-primary bg-blue-600 text-white px-4 py-2 rounded">Book Now</button>
+          
+      </a>
+    </div>
+
+    <p id="locationText" class="text-sm text-gray-500"></p>
+    <div id="movieResults" class="mt-4 text-left max-w-md mx-auto space-y-2"></div>
+  </div>
+</section>
+
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2 class="animate-on-scroll">Upcoming shows..</h2>
+                <div class="features-grid">
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <!-- <i class="fas fa-ticket-alt"></i> -->
+
+                                <img class="poster" src="accountant.jpg" alt="" srcset="">
+                        </div>
+                        <h3>The Accountant 2 </h3>
+                        <p>Genre - Action/Thriller </p>
+                    </div>
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <img class="poster" src="avtaar.jpg" alt="" srcset="">
+                        </div>
+                        <h3>Avtaar: Fire and Ash</h3>
+                        <p>Genre - Action/Fantasy</p>
+                    </div>
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <img class="poster" src="captain.jpg" alt="" srcset="">
+                        </div>
+                        <h3>Captain America: Brave New World</h3>
+                        <p>Genre - Action/Sci-fi</p>
+                    </div>
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <img class="poster" src="raid.jpeg" alt="" srcset="">
+                        </div>
+                        <h3>Raid 2</h3>
+                        <p>Genre - Thriller/Drama</p>
+                    </div>
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <img class="poster" src="until.jpg" alt="" srcset="">
+                        </div>
+                        <h3>Until Dawn</h3>
+                        <p>Genre - Horror/Survival</p>
+                    </div>
+                    <div class="feature-card animate-on-scroll">
+                        <div class="feature-icon">
+                            <img class="poster" src="working.jpg" alt="" srcset="">
+                        </div>
+                        <h3>A Working Man</h3>
+                        <p>Genre - Action/Thriller</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+       <section id="users" class="user-types">
+            <div class="container">
+                <h2 class="animate-on-scroll">User Reviews</h2>
+                <div class="user-grid">
+                    <div class="user-card animate-on-scroll">
+                        <i class="fas fa-user"></i>
+                        <h3>Amrita</h3>
+                        <p>Easy to use interface. Best booking website!!</p>
+                    </div>
+                    <div class="user-card animate-on-scroll">
+                        <i class="fas fa-user"></i>
+                        <h3>Abhinay</h3>
+                        <p>Fast booking and easy transaction</p>
+                    </div>
+                    <div class="user-card animate-on-scroll">
+                        <i class="fas fa-user"></i>
+                        <h3>Tanya</h3>
+                        <p>Very Good Customer Support System</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="how-it-works">
+            <div class="container">
+                <h2 class="animate-on-scroll">How It Works</h2>
+                <div class="steps">
+                    <div class="step animate-on-scroll">
+                        <div class="step-number">1</div>
+                        <h3>Login/Sign up</h3>
+                        <p>Register your Account to enjoy services</p>
+                    </div>
+                    <div class="step animate-on-scroll">
+                        <div class="step-number">2</div>
+                        <h3>Book Tickets</h3>
+                        <p>Book tickets from booking section</p>
+                    </div>
+                    <div class="step animate-on-scroll">
+                        <div class="step-number">3</div>
+                        <h3>Payment</h3>
+                        <p>Make payment for your tickets and your booking is Done!!</p>
+                    </div>
+                    <!-- <div class="step animate-on-scroll">
+                        <div class="step-number">4</div>
+                        <h3>Resolve</h3>
+                        <p>Issues are resolved efficiently with full audit trails and customer satisfaction tracking.</p>
+                    </div> -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>QuickDesk</h3>
+                    <p>The simple, powerful help desk solution that grows with your team. Built for efficiency, designed for success.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <p><a href="#">Ticket Management</a></p>
+                    <p><a href="#">Team Collaboration</a></p>
+                    <p><a href="#">Analytics & Reports</a></p>
+                    <p><a href="#">Mobile App</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <p><a href="#">Documentation</a></p>
+                    <p><a href="#">API Reference</a></p>
+                    <p><a href="#">Community</a></p>
+                    <p><a href="#">Contact Us</a></p>
+                </div>
+                <div class="footer-section">
+                    <h3>Connect</h3>
+                    <p><a href="#">help@quickdesk.com</a></p>
+                    <p><a href="#">1-800-QUICKDESK</a></p>
+                    <p><a href="#">Follow us on social media</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 QuickDesk. All rights reserved. Built with ❤ for better support.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animated');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all elements with animate-on-scroll class
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Header background change on scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(102, 126, 234, 0.95)';
+            } else {
+                header.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }
+        });
+
+        // Mobile menu toggle (basic implementation)
+        document.querySelector('.mobile-menu').addEventListener('click', function() {
+            const navLinks = document.querySelector('.nav-links');
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        // Add hover effects to feature cards
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
+
+        // CTA button interactions
+        document.querySelectorAll('.btn-primary, .btn-secondary, .cta-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Create ripple effect
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${x}px;
+                    top: ${y}px;
+                    background: rgba(255,255,255,0.3);
+                    border-radius: 50%;
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    pointer-events: none;
+                `;
+                
+                this.style.position = 'relative';
+                this.style.overflow = 'hidden';
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add ripple animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

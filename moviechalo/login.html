@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Signup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f0f0; }
+    .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; }
+    h2 { text-align: center; margin-bottom: 1rem; }
+    input, button { width: 100%; margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+    button { background-color: #007bff; color: white; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    .toggle { text-align: center; margin-top: 10px; cursor: pointer; color: #007bff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="formTitle">Login</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="password" placeholder="Password" />
+    <button id="submitBtn">Login</button>
+    <div class="toggle" onclick="toggleForm()">Don't have an account? Signup</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDg7glVblBdb4rmQ4XBt8fsoM0CFgFZdo",
+      authDomain: "moviechalo-ffdb3.firebaseapp.com",
+      projectId: "moviechalo-ffdb3",
+      storageBucket: "moviechalo-ffdb3.appspot.com", // ✅ fixed
+      messagingSenderId: "831588243769",
+      appId: "1:831588243769:web:66c8c3905a3f6aa8aab0e8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let isLogin = true;
+
+    window.toggleForm = function () {
+      isLogin = !isLogin;
+      document.getElementById("formTitle").innerText = isLogin ? "Login" : "Signup";
+      document.getElementById("submitBtn").innerText = isLogin ? "Login" : "Signup";
+      document.querySelector(".toggle").innerText = isLogin
+        ? "Don't have an account? Signup"
+        : "Already have an account? Login";
+    };
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        if (isLogin) {
+          await signInWithEmailAndPassword(auth, email, password);
+          alert("Login successful!");
+          // window.location.href = "dashboard.html";
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+          alert("Signup successful!");
+        }
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>

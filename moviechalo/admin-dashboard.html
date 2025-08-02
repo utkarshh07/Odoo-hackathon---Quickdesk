@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <div class="w-full max-w-4xl bg-white p-6 rounded-xl shadow">
+    <h1 class="text-3xl font-bold text-center text-blue-700 mb-6">🎬 Admin Movie Booking Dashboard</h1>
+
+    <div class="flex gap-3 mb-6 justify-center">
+      <input id="userInput" type="text" placeholder="Enter Booking ID or Email"
+        class="w-full max-w-md px-4 py-2 border rounded shadow" />
+      <button id="searchBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded">🔍 Search</button>
+    </div>
+
+    <div id="resultsContainer" class="space-y-4"></div>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, query, where, getDocs, doc, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+   const firebaseConfig = {
+  apiKey: "AIzaSyBDg7glVblBdb4rmQ4XBt8fsoM0CFgFZdo",
+  authDomain: "moviechalo-ffdb3.firebaseapp.com",
+  projectId: "moviechalo-ffdb3",
+  storageBucket: "moviechalo-ffdb3.firebasestorage.app",
+  messagingSenderId: "831588243769",
+  appId: "1:831588243769:web:66c8c3905a3f6aa8aab0e8"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const searchBtn = document.getElementById("searchBtn");
+    const userInput = document.getElementById("userInput");
+    const resultsContainer = document.getElementById("resultsContainer");
+
+    const timeSlots = ["10:00 AM", "1:00 PM", "4:00 PM", "7:00 PM", "10:00 PM"];
+
+    searchBtn.addEventListener("click", async () => {
+      const keyword = userInput.value.trim();
+      if (!keyword) return alert("Please enter a Booking ID or Email.");
+
+      resultsContainer.innerHTML = "<p class='text-gray-500 italic text-center'>Loading bookings...</p>";
+
+      const q1 = query(collection(db, "bookings"), where("uid", "==", keyword));
+      const q2 = query(collection(db, "bookings"), where("email", "==", keyword));
+
+      const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
+
+      const finalSnap = snap1.empty ? snap2 : snap1;
+
+      resultsContainer.innerHTML = "";
+
+      if (finalSnap.empty) {
+        resultsContainer.innerHTML = "<p class='text-center text-gray-500'>No bookings found.</p>";
+        return;
+      }
+
+      finalSnap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const id = docSnap.id;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "p-4 border rounded bg-white shadow space-y-2";
+
+        const timeDropdown = timeSlots.map(slot => `
+          <option value="${slot}" ${slot === data.preferredTime ? "selected" : ""}>${slot}</option>
+        `).join("");
+
+        wrapper.innerHTML = `
+          <h3 class="text-lg font-bold">${data.service}</h3>
+          <p><strong>Email:</strong> ${data.email || "N/A"}</p>
+          <p><strong>Date:</strong> <input type="date" value="${data.preferredDate || ""}" class="date-input border px-2 py-1 rounded" /></p>
+          <p><strong>Time:</strong> 
+            <select class="time-input border px-2 py-1 rounded">${timeDropdown}</select>
+          </p>
+          <p><strong>Booked On:</strong> ${data.timestamp?.toDate().toLocaleString() || "N/A"}</p>
+
+          <div class="flex gap-3 mt-2">
+            <button class="update-btn bg-green-600 text-white px-4 py-1 rounded">✅ Update</button>
+            <button class="delete-btn bg-red-600 text-white px-4 py-1 rounded">🗑 Cancel</button>
+          </div>
+        `;
+
+        // Update booking
+        wrapper.querySelector(".update-btn").addEventListener("click", async () => {
+          const newDate = wrapper.querySelector(".date-input").value;
+          const newTime = wrapper.querySelector(".time-input").value;
+
+          await updateDoc(doc(db, "bookings", id), {
+            preferredDate: newDate,
+            preferredTime: newTime
+          });
+
+          alert("Booking updated.");
+        });
+
+        // Delete booking
+        wrapper.querySelector(".delete-btn").addEventListener("click", async () => {
+          if (confirm("Cancel this booking?")) {
+            await deleteDoc(doc(db, "bookings", id));
+            wrapper.remove();
+          }
+        });
+
+        resultsContainer.appendChild(wrapper);
+      });
+    });
+  </script>
+</body>
+</html>

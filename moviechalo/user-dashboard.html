@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex items-center justify-center">
+
+  <div class="w-full max-w-6xl bg-white p-8 rounded-xl shadow-md">
+    <h1 class="text-3xl font-bold text-center text-blue-600 mb-6">Dashboard</h1>
+
+    <!-- Top Buttons -->
+    <div class="flex justify-center gap-4 mb-6">
+      <a href="index.html" class="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded">
+        ⬅ Return to Home
+      </a>
+      <a href="booking.html" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded">
+        ➕ Book Movie
+      </a>
+    </div>
+
+    <!-- Manage Services -->
+    <section class="mb-10 text-center">
+      <h2 class="text-xl font-semibold mb-4">Manage Movies</h2>
+      <div class="flex flex-wrap justify-center gap-4">
+        <div data-service="The Accountant 2" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">🎬<span class="text-sm font-medium mt-1">The Accountant 2</span></div>
+        <div data-service="Avatar: Fire and Ash" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">🔥🌫<span class="text-sm font-medium mt-1">Avatar</span></div>
+        <div data-service="Captain America: Brave New World" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">🛡🌍<span class="text-sm font-medium mt-1">Captain America</span></div>
+        <div data-service="Raid 2" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">🚔💥<span class="text-sm font-medium mt-1">Raid 2</span></div>
+        <div data-service="Until Dawn" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">🌌🕯<span class="text-sm font-medium mt-1">Until Dawn</span></div>
+        <div data-service="A Working Man" class="service-card w-36 h-24 bg-blue-100 rounded-lg flex flex-col items-center justify-center hover:scale-105 transition cursor-pointer shadow hover:shadow-lg">👷‍♂<span class="text-sm font-medium mt-1">A Working Man</span></div>
+      </div>
+    </section>
+
+    <!-- Manage Bookings -->
+    <section class="mb-10">
+      <h2 class="text-xl font-semibold mb-4 text-center">Manage Bookings</h2>
+      <div id="manageSection" class="space-y-4"></div>
+    </section>
+
+    <!-- Your Bookings -->
+    <section class="mb-10">
+      <h2 class="text-xl font-semibold mb-4 text-center">Your Bookings</h2>
+      <div id="bookingsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- Ratings -->
+    <section>
+      <h2 class="text-xl font-semibold mb-4 text-center">Ratings & Feedback</h2>
+      <div class="flex justify-center items-center gap-3 bg-gray-100 p-3 rounded shadow w-fit mx-auto">
+        <p class="text-2xl font-bold text-blue-600">4.4</p>
+        <div class="flex text-yellow-400">★★★★☆</div>
+        <p class="text-sm text-gray-600">Great service, prompt and professional</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, query, where, onSnapshot, getDocs,
+      doc, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyBDg7glVblBdb4rmQ4XBt8fsoM0CFgFZdo",
+  authDomain: "moviechalo-ffdb3.firebaseapp.com",
+  projectId: "moviechalo-ffdb3",
+  storageBucket: "moviechalo-ffdb3.firebasestorage.app",
+  messagingSenderId: "831588243769",
+  appId: "1:831588243769:web:66c8c3905a3f6aa8aab0e8"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const bookingsContainer = document.getElementById("bookingsContainer");
+    const manageSection = document.getElementById("manageSection");
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) return window.location.href = "login.html";
+
+      // Show Your Bookings
+      const userQuery = query(collection(db, "bookings"), where("uid", "==", user.uid));
+      onSnapshot(userQuery, (snapshot) => {
+        bookingsContainer.innerHTML = "";
+        if (snapshot.empty) {
+          bookingsContainer.innerHTML = "<p class='text-center text-gray-500'>No bookings found.</p>";
+        } else {
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            const card = document.createElement("div");
+            card.className = "p-4 border rounded shadow";
+            card.innerHTML = `
+              <strong>Movie:</strong> ${data.service}<br>
+              <strong>Date:</strong> ${data.preferredDate || "N/A"}<br>
+              <strong>Time:</strong> ${data.preferredTime || "N/A"}<br>
+              <strong>Booked On:</strong> ${data.timestamp?.toDate().toLocaleString() || "N/A"}
+            `;
+            bookingsContainer.appendChild(card);
+          });
+        }
+      });
+
+      // Manage Bookings by Movie (Admin view)
+      document.querySelectorAll(".service-card").forEach(card => {
+        card.addEventListener("click", async () => {
+          const serviceType = card.dataset.service;
+          manageSection.innerHTML = `<p class="italic text-gray-500 text-center">Loading ${serviceType} bookings...</p>`;
+
+          const q = query(collection(db, "bookings"), where("service", "==", serviceType));
+          const snapshot = await getDocs(q);
+          manageSection.innerHTML = "";
+
+          if (snapshot.empty) {
+            manageSection.innerHTML = `<p class="text-center text-gray-500">No bookings for ${serviceType}.</p>`;
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const bookingCard = document.createElement("div");
+            bookingCard.className = "p-4 bg-white rounded shadow border";
+            bookingCard.innerHTML = `
+              <h3 class="text-lg font-bold">${data.service}</h3>
+              <p><strong>User:</strong> ${data.username || "N/A"}</p>
+              <p><strong>Date:</strong> ${data.preferredDate}</p>
+              <p><strong>Time:</strong> ${data.preferredTime}</p>
+              <div class="mt-2">
+                <button class="edit-btn bg-blue-500 text-white px-3 py-1 rounded mr-2">Edit</button>
+                <button class="cancel-btn bg-red-500 text-white px-3 py-1 rounded">Cancel</button>
+              </div>
+            `;
+
+            bookingCard.querySelector(".edit-btn").addEventListener("click", async () => {
+              const newDate = prompt("New preferred date:", data.preferredDate);
+              const newTime = prompt("New preferred time:", data.preferredTime);
+              if (newDate && newTime) {
+                await updateDoc(doc(db, "bookings", docSnap.id), {
+                  preferredDate: newDate,
+                  preferredTime: newTime
+                });
+                alert("Booking updated.");
+                location.reload();
+              }
+            });
+
+            bookingCard.querySelector(".cancel-btn").addEventListener("click", async () => {
+              if (confirm("Cancel this booking?")) {
+                await deleteDoc(doc(db, "bookings", docSnap.id));
+                alert("Booking cancelled.");
+                location.reload();
+              }
+            });
+
+            manageSection.appendChild(bookingCard);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

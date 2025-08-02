@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Movie Seat Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDg7glVblBdb4rmQ4XBt8fsoM0CFgFZdo",
+      authDomain: "moviechalo-ffdb3.firebaseapp.com",
+      projectId: "moviechalo-ffdb3",
+      storageBucket: "moviechalo-ffdb3.appspot.com",
+      messagingSenderId: "831588243769",
+      appId: "1:831588243769:web:66c8c3905a3f6aa8aab0e8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        alert("🚫 Please log in to access booking.");
+        window.location.href = "/login.html";
+      }
+    });
+
+    window.saveBooking = async (movie, date, time, seats) => {
+      try {
+        await addDoc(collection(db, "bookings"), {
+          movie,
+          date,
+          time,
+          seats,
+          timestamp: new Date().toISOString()
+        });
+        alert("🎟 Booking saved to Firebase!");
+      } catch (e) {
+        console.error("Error adding document: ", e);
+        alert("❌ Failed to save booking.");
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  <h1 class="text-2xl font-semibold mb-6">🎬 Book Your Seats</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-2xl mb-6">
+    <div>
+      <label class="block font-medium mb-1">Select Movie</label>
+      <select id="movie" class="w-full border px-3 py-2 rounded">
+        <option value="">-- Choose a movie --</option>
+        <option value="The Accountant 2">The Accountant 2</option>
+        <option value="Avtaar: Fire and Ash">Avtaar: Fire and Ash</option>
+        <option value="Captain America: Brave New World">Captain America: Brave New World</option>
+        <option value="Raid 2">Raid 2</option>
+        <option value="Until Dawn">Until Dawn</option>
+        <option value="A working man">A working man</option>
+      </select>
+    </div>
+    <div>
+      <label class="block font-medium mb-1">Date</label>
+      <input type="date" id="date" class="w-full border px-3 py-2 rounded" />
+    </div>
+    <div>
+      <label class="block font-medium mb-1">Time Slot</label>
+      <select id="time" class="w-full border px-3 py-2 rounded">
+        <option value="">-- Choose time --</option>
+        <option value="10:00 AM">10:00 AM</option>
+        <option value="01:00 PM">01:00 PM</option>
+        <option value="04:00 PM">04:00 PM</option>
+        <option value="07:00 PM">07:00 PM</option>
+        <option value="10:00 PM">10:00 PM</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="w-full max-w-2xl mb-2">
+    <div class="bg-gray-300 text-center py-2 rounded-t-md text-sm font-medium">SCREEN THIS WAY</div>
+  </div>
+
+  <div id="seatGrid" class="grid grid-cols-8 gap-3 max-w-2xl mb-6"></div>
+
+  <div class="mb-4">
+    <span class="font-semibold">Selected Seats:</span>
+    <span id="selectedSeats" class="text-blue-600">None</span>
+  </div>
+
+  <button id="bookBtn" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
+    Confirm Booking
+  </button>
+
+  <script>
+    const rows = ['A', 'B', 'C', 'D', 'E'];
+    const cols = 8;
+    const bookedSeats = ['A2', 'B4', 'C5']; // Example booked
+    const seatGrid = document.getElementById('seatGrid');
+    const selectedSeatsDisplay = document.getElementById('selectedSeats');
+    const selected = new Set();
+
+    rows.forEach(row => {
+      for (let i = 1; i <= cols; i++) {
+        const seatId = `${row}${i}`;
+        const btn = document.createElement('button');
+        btn.textContent = seatId;
+        btn.className = `seat px-3 py-2 rounded text-sm font-medium ${bookedSeats.includes(seatId) ? 'bg-gray-400 text-white cursor-not-allowed' : 'bg-green-200 hover:bg-green-300'}`;
+        btn.disabled = bookedSeats.includes(seatId);
+
+        if (!btn.disabled) {
+          btn.addEventListener('click', () => {
+            if (selected.has(seatId)) {
+              selected.delete(seatId);
+              btn.classList.remove('bg-green-500', 'text-white');
+              btn.classList.add('bg-green-200');
+            } else {
+              selected.add(seatId);
+              btn.classList.add('bg-green-500', 'text-white');
+              btn.classList.remove('bg-green-200');
+            }
+            updateSelectedDisplay();
+          });
+        }
+        seatGrid.appendChild(btn);
+      }
+    });
+
+    function updateSelectedDisplay() {
+      selectedSeatsDisplay.textContent = selected.size ? Array.from(selected).join(', ') : 'None';
+    }
+
+    document.getElementById('bookBtn').addEventListener('click', () => {
+      const movie = document.getElementById('movie').value;
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+
+      if (!movie || !date || !time) {
+        alert("Please select movie, date, and time.");
+        return;
+      }
+
+      if (selected.size === 0) {
+        alert('Please select at least one seat.');
+        return;
+      }
+
+      const seats = Array.from(selected);
+      saveBooking(movie, date, time, seats);
+    });
+  </script>
+</body>
+</html>
